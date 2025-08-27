@@ -3,6 +3,8 @@ from crewai.project import CrewBase, agent, crew, task
 from crewai.agents.agent_builder.base_agent import BaseAgent
 from typing import List
 
+from crewai_flow_with_ollama.utils import get_resilient_llm
+
 # If you want to run a snippet of code before or after the crew starts,
 # you can use the @before_kickoff and @after_kickoff decorators
 # https://docs.crewai.com/concepts/crews#example-crew-class-with-decorators
@@ -25,9 +27,13 @@ class PoemCrew:
     # https://docs.crewai.com/concepts/agents#agent-tools
     @agent
     def poem_writer(self) -> Agent:
+        """Poem writer agent"""
+        # Utiliser notre LLM avec retry pour Ollama
+        resilient_llm = get_resilient_llm(preference='ollama')
         return Agent(
-            config=self.agents_config["poem_writer"],  # type: ignore[index]
-        )
+            config=self.agents_config['poem_writer'], # type: ignore[index]
+            llm=resilient_llm
+        ) 
 
     # To learn more about structured task outputs,
     # task dependencies, and task callbacks, check out the documentation:
